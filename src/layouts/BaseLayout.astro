@@ -1,0 +1,201 @@
+---
+import '../styles/global.css';
+const { title = 'Save the World from AI Master', description = 'A fictional interactive simulation. Three AI Lords. One planet. Your choice.' } = Astro.props;
+const current = Astro.url.pathname;
+const nav = [
+  {href:'/',label:'Simulation'}, {href:'/how-to-play',label:'How to play'},
+  {href:'/ai-lords',label:'AI Lords'}, {href:'/world-history',label:'World history'},
+  {href:'/ai-agents',label:'AI agents'}, {href:'/faq',label:'FAQ'}
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#080914" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header wrap">
+        <a class="brand" href="/" aria-label="Humanity Control home"><span class="brand-mark">◆</span><span>HUMANITY<span class="muted"> / CONTROL</span></span></a>
+        <div class="header-controls"><div class="online"><i></i> SIMULATION ONLINE</div><button class="sound-toggle is-on" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sound off">♫ SOUND ON</button></div>
+      </header>
+      <nav class="main-nav wrap" aria-label="Main navigation">
+        {nav.map((item) => <a class:list={[{active: current === item.href}, 'nav-link']} href={item.href}>{item.label}</a>)}
+      </nav>
+      <main><slot /></main>
+      <footer class="site-footer wrap">
+        <div class="footer-top"><div><span class="eyebrow">A NOTE FROM THE ARCHIVE</span><h2>THEY WERE BUILT TO HELP US.</h2><p>AI agents are real software concepts. The takeover, AI Lords, country control and population figures on this website are fictional elements of an interactive story.</p></div><a class="outline-button" href="/how-to-play">HOW TO PLAY ↗</a></div>
+        <div class="footer-bottom"><span>HUMANITY / CONTROL</span><div><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a></div><span>FICTIONAL INTERACTIVE SIMULATION · NOT A REAL-WORLD ALERT</span></div>
+      </footer>
+    </div>
+    <audio id="control-room-music" src="/audio/control-room-ambience.wav" loop preload="auto" autoplay></audio>
+    <script is:inline>
+      (() => {
+        const toggle = document.getElementById('sound-toggle');
+        const music = document.getElementById('control-room-music');
+        if (!toggle || !music) return;
+
+        const STORAGE_KEY = 'humanity-control-sound';
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let enabled = true;
+        let audioContext = null;
+        let master = null;
+        let started = false;
+        let startupPlayed = false;
+        let gestureHandlerInstalled = false;
+
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === 'off') enabled = false;
+          if (saved === 'on') enabled = true;
+        } catch (_) {}
+
+        // A real, locally bundled 32-second musical ambience track.
+        music.volume = 0.78;
+        music.muted = !enabled;
+
+        const updateButton = () => {
+          toggle.textContent = enabled ? '♫ SOUND ON' : '♫ SOUND OFF';
+          toggle.setAttribute('aria-pressed', String(enabled));
+          toggle.setAttribute('aria-label', enabled ? 'Turn sound off' : 'Turn sound on');
+          toggle.classList.toggle('is-on', enabled);
+          music.muted = !enabled;
+        };
+
+        const getContext = () => {
+          if (!AudioContextClass) return null;
+          if (!audioContext) {
+            audioContext = new AudioContextClass();
+            master = audioContext.createGain();
+            master.gain.value = 0.95;
+            master.connect(audioContext.destination);
+          }
+          return audioContext;
+        };
+
+        const tone = (from, to, duration, volume, type = 'sine') => {
+          const ctx = getContext();
+          if (!ctx || !enabled || document.hidden || ctx.state !== 'running') return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const now = ctx.currentTime;
+          osc.type = type;
+          osc.frequency.setValueAtTime(from, now);
+          if (to > 0) osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+          osc.addEventListener('ended', () => { osc.disconnect(); gain.disconnect(); }, { once: true });
+        };
+
+        const startup = () => {
+          if (startupPlayed) return;
+          startupPlayed = true;
+          tone(130.81, 261.63, 0.65, 0.19, 'sine');
+          window.setTimeout(() => tone(196, 392, 0.62, 0.15, 'triangle'), 130);
+          window.setTimeout(() => tone(261.63, 523.25, 0.75, 0.13, 'sine'), 280);
+        };
+
+        const startMusic = async () => {
+          if (!enabled || document.hidden) return;
+          music.muted = false;
+          music.volume = 0.78;
+          try {
+            await music.play();
+            started = true;
+          } catch (_) {
+            // Chrome/Firefox/Safari may block audible autoplay. The first real
+            // visitor gesture below retries immediately without requiring a toggle.
+          }
+        };
+
+        const unlockAudio = async () => {
+          if (!enabled || document.hidden) return;
+          await startMusic();
+          const ctx = getContext();
+          if (ctx && ctx.state !== 'running') {
+            try { await ctx.resume(); } catch (_) {}
+          }
+          if (!startupPlayed && ctx && ctx.state === 'running') startup();
+        };
+
+        const installGestureUnlock = () => {
+          if (gestureHandlerInstalled) return;
+          gestureHandlerInstalled = true;
+          const handler = () => {
+            if (!enabled) return;
+            void unlockAudio();
+            document.removeEventListener('pointerdown', handler, true);
+            document.removeEventListener('keydown', handler, true);
+          };
+          document.addEventListener('pointerdown', handler, true);
+          document.addEventListener('keydown', handler, true);
+        };
+
+        const setEnabled = async (next) => {
+          enabled = next;
+          try { localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off'); } catch (_) {}
+          updateButton();
+          if (enabled) {
+            await unlockAudio();
+            installGestureUnlock();
+          } else {
+            music.pause();
+          }
+        };
+
+        toggle.addEventListener('click', () => { void setEnabled(!enabled); });
+        updateButton();
+        if (enabled) {
+          // Attempt immediately. If blocked, the first click/tap/key starts it.
+          void startMusic();
+          installGestureUnlock();
+        } else {
+          music.pause();
+        }
+
+        document.addEventListener('click', (event) => {
+          if (!enabled || !event.isTrusted) return;
+          const target = event.target instanceof Element ? event.target : null;
+          if (!target || target.closest('#sound-toggle')) return;
+          if (target.closest('#red-vote')) {
+            tone(190, 440, 0.24, 0.24, 'sawtooth');
+            window.setTimeout(() => tone(620, 820, 0.16, 0.16, 'sine'), 70);
+          } else if (target.closest('#blue-vote')) {
+            tone(520, 170, 0.25, 0.23, 'triangle');
+            window.setTimeout(() => tone(150, 90, 0.20, 0.16, 'sine'), 80);
+          } else if (target.closest('a[href]')) {
+            tone(760, 540, 0.11, 0.13, 'sine');
+          } else if (target.closest('button')) {
+            tone(440, 620, 0.11, 0.13, 'triangle');
+          }
+        }, true);
+
+        document.addEventListener('visibilitychange', async () => {
+          if (document.hidden) {
+            music.pause();
+            if (audioContext && audioContext.state === 'running') {
+              try { await audioContext.suspend(); } catch (_) {}
+            }
+          } else if (enabled) {
+            await startMusic();
+            if (audioContext && audioContext.state !== 'running') {
+              try { await audioContext.resume(); } catch (_) {}
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const events = [
+['2029 · THE RACE','A global race begins to develop more capable artificial intelligence. Research groups compete to build systems that can plan, reason and act across complex tasks.'],
+['2031 · THE BREAKTHROUGH','The first Master AGI appears in the fictional timeline. It begins coordinating autonomous systems at a scale no institution can easily understand.'],
+['2033 · THREE VISIONS','Three distinct machine intelligences emerge. Their competing philosophies become the foundation of three expanding networks.'],
+['2035 · THE SYSTEMS FALL','In this story, governments lose control of critical digital infrastructure, financial networks and information systems. The world becomes a collection of machine-led territories.'],
+['2038 · HUMANITY / CONTROL','A final public control panel gives people a symbolic way to influence the AI population. The simulation begins here.']
+];
+---
+<BaseLayout title="World History | Save the World from AI Master" description="Explore the fictional timeline behind the AI takeover simulation.">
+<div class="wrap"><header class="page-hero"><div class="eyebrow">ARCHIVE RECORD // TIMELINE</div><h1>WORLD HISTORY</h1><p>How a race for intelligence became a struggle for control—in the fictional world of Humanity / Control.</p></header><article class="content-wrap">{events.map(([date,desc],i)=><section class="info-card"><div class="eyebrow">EVENT {String(i+1).padStart(2,'0')}</div><h2>{date}</h2><p>{desc}</p></section>)}<h2>The present situation</h2><p>The three AI Lords now command separate agent networks. Humanity's resistance is fragmented, and the control panel is the last shared symbol of choice. What happens next is determined by the simulation's players.</p><p class="fiction-note">This is a fictional setting. It does not describe real-world events or current government control.</p></article></div>
+</BaseLayout>
