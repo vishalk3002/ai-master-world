@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const faqs = [
+['Is this a real emergency or live alert?','No. Humanity / Control is a fictional interactive simulation. The takeover, AI Lords, territories and population figures are invented for the story.'],
+['Do my RED and BLUE clicks affect everyone?','Not in this preview. At present, clicks change only the number in your browser session. A shared global counter requires a backend and has not been activated.'],
+['Why does the AI population start at 10 quadrillion?','It is a fictional starting value chosen for the game’s scale. It is not a measurement of real AI systems or agents.'],
+['Does the AI really deploy 120 or 180 agents every day?','No. That is the intended story mechanic. The current expansion panel is illustrative and does not run an automatic daily job.'],
+['Can the AI population reach zero?','The BLUE action cannot reduce the local demo counter below zero. In the planned game rules, zero represents a humanity victory.'],
+['Do I need an account?','The intended experience does not require visitor accounts. The current demo does not ask for registration.'],
+['Are the AI Lords based on real people or companies?','No. They are fictional characters created for this project.']
+];
+---
+<BaseLayout title="FAQ | Save the World from AI Master" description="Answers about the fictional simulation, gameplay, AI population and daily expansion mechanic.">
+<div class="wrap"><header class="page-hero"><div class="eyebrow">CONTROL ROOM // HELP</div><h1>FREQUENT QUESTIONS</h1><p>Rules, mechanics and the difference between the fictional story and real technology.</p></header><article class="content-wrap">{faqs.map(([q,a])=><section class="faq-item"><h3>{q}</h3><p>{a}</p></section>)}</article></div>
+</BaseLayout>

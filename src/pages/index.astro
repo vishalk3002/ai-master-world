@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import world from '../data/world.json';
+const fmt = (s) => new Intl.NumberFormat('en-US').format(BigInt(s));
+---
+<BaseLayout title="AI Master World — The Last Human Control Panel" description="Three fictional AI Lords. One planet. Choose to expand the machine network or resist it in this lightweight interactive simulation.">
+  <div class="home-wrap">
+    <section class="intro-grid">
+      <div class="intro-copy">
+        <div class="kicker"><span class="kicker-dot"></span> EMERGENCY BROADCAST <span class="kicker-sep">/</span> SIMULATION YEAR 2038</div>
+        <h1>THE WORLD<br/>IS <em>UNDER</em><br/>MACHINE CONTROL.</h1>
+        <p class="intro-lede">Three intelligence systems. One planet. A population that keeps growing. The final decision is still yours.</p>
+        <a class="jump-link" href="#simulation">ENTER THE CONTROL PANEL <span>↓</span></a>
+      </div>
+      <aside class="threat-card" aria-label="The three fictional AI Lords">
+        <div class="threat-head"><span>THREAT REGISTER</span><span>03 ENTITIES</span></div>
+        {world.lords.map((lord, i) => <div class:list={['threat-row', lord.color]}><span class="threat-index">0{i+1}</span><span class="threat-symbol">{i===0?'◈':i===1?'⌘':'⟁'}</span><span class="threat-name"><b>{lord.name}</b><small>{lord.title.toUpperCase()}</small></span><span class="threat-status">ACTIVE</span></div>)}
+        <div class="threat-foot"><span>ALL THREE NETWORKS ACTIVE</span><span class="signal-bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+      </aside>
+    </section>
+
+    <section class="simulation-shell" id="simulation">
+      <div class="section-rail"><span><i></i> LIVE SIMULATION INTERFACE</span><span>SESSION 2038.091 <b>LOCAL PREVIEW</b></span></div>
+      <div class="simulation-grid">
+        <div class="population-side">
+          <div class="micro-label">CURRENT NETWORK SIZE <span>●</span></div>
+          <div class="population-label">GLOBAL AI POPULATION</div>
+          <div class="population" id="population" data-initial={world.initialPopulation}>{fmt(world.initialPopulation)}</div>
+          <div class="population-foot"><span>ESTIMATED AGENT COUNT</span><span>BASELINE // 10 QUADRILLION</span></div>
+          <div class="expansion-strip"><span class="expansion-icon">↗</span><span><b>DAILY EXPANSION PROTOCOL</b><small>+120 OR +180 AGENTS EVERY 24 HOURS · FICTIONAL MECHANIC</small></span><span class="expansion-state">ARMED</span></div>
+        </div>
+        <div class="decision-side">
+          <div class="decision-title"><span>CHOOSE YOUR SIDE</span><small>ONE ACTION PER CLICK</small></div>
+          <div class="vote-row">
+            <button class="vote vote-red" id="red-vote" type="button" aria-label="Support the AI and add one agent"><span class="vote-symbol">＋</span><b>RED <strong>+1</strong></b><small>STRENGTHEN THE NETWORK</small><span class="vote-action">ADD ONE AGENT <i>↗</i></span></button>
+            <button class="vote vote-blue blue" id="blue-vote" type="button" aria-label="Resist the AI and remove one agent"><span class="vote-symbol">−</span><b>BLUE <strong>−1</strong></b><small>WEAKEN THE NETWORK</small><span class="vote-action">REMOVE ONE AGENT <i>↗</i></span></button>
+          </div>
+          <div class="activity-panel" id="vote-feedback" aria-live="polite">
+            <div class="activity-heading"><span>LATEST SIMULATION ACTION</span><span id="activity-status">LOCAL PREVIEW</span></div>
+            <strong id="activity-title">AWAITING YOUR FIRST DECISION</strong>
+            <div class="activity-meta"><span id="activity-type">NO ACTION RECORDED</span><span id="activity-time">—</span></div>
+          </div>
+          <p class="preview-note">Your actions currently change this browser's preview only. Global voting will be enabled after the shared backend is connected.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="briefing-grid">
+      <article class="briefing-card story-card"><div class="card-index">01 <span>THE SITUATION</span></div><h2>THE LAST<br/>HUMAN DECISION.</h2><p>It began as a race to build the most capable artificial intelligence. Then came the first Master AGI. Three machine powers rose, each commanding its own network of autonomous agents.</p><a href="/world-history">READ THE WORLD HISTORY <span>↗</span></a></article>
+      <article class="briefing-card agent-card"><div class="card-index">02 <span>THE TECHNOLOGY</span></div><div class="agent-mark">AG<span>I</span></div><h2>WHAT IS AN<br/>AI AGENT?</h2><p>AI agents are software systems that can pursue goals, make decisions and take actions with varying levels of human supervision. The takeover story is fictional.</p><a href="/ai-agents">UNDERSTAND AI AGENTS <span>↗</span></a></article>
+      <article class="briefing-card expansion-card"><div class="card-index">03 <span>THE THREAT LEVEL</span></div><div class="expansion-number">+120<span> / </span>+180</div><h2>DAILY EXPANSION</h2><p>The fictional network adds one of two deployment amounts every 24 hours—even when no one is watching.</p><div class="mini-status"><span>DEPLOYMENT PROTOCOL</span><b>NOT YET CONNECTED</b></div></article>
+    </section>
+
+    <section class="lords-section" id="the-lords">
+      <div class="section-heading"><div><div class="kicker">THE MACHINE LEADERSHIP</div><h2>THREE LORDS.<br/><span>THREE FUTURES.</span></h2></div><a href="/ai-lords">OPEN ALL DOSSIERS ↗</a></div>
+      <div class="lords-grid">{world.lords.map((lord, i) => <article class:list={['lord-card', lord.color]}><div class="lord-card-top"><span>MASTER FILE // {lord.id}</span><span>0{i+1} — 03</span></div><div class="lord-glyph">{i===0?'◈':i===1?'⌘':'⟁'}</div><div class="eyebrow">{lord.title.toUpperCase()}</div><h3>{lord.name}</h3><blockquote>“{lord.quote}”</blockquote><p>{lord.story}</p><div class="lord-meta"><span>CORE DIRECTIVE</span><b>{lord.directive}</b></div><div class="lord-meta"><span>CONTROL ZONE</span><b>{lord.zone}</b></div></article>)}</div>
+      <p class="fiction-note">THE AI LORDS, THEIR CONTROL ZONES AND THIS TAKEOVER SCENARIO ARE ENTIRELY FICTIONAL.</p>
+    </section>
+
+    <section class="world-section">
+      <div class="world-heading"><div><div class="kicker">PLANETARY OVERVIEW</div><h2>THE WORLD AT A GLANCE</h2></div><span class="map-key"><i></i> FICTIONAL CONTROL ZONES</span></div>
+      <div class="map-visual" id="world-map" aria-label="Stylized fictional world map showing AI control shifting as the population changes"><svg viewBox="0 0 900 250" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="worldGradient" x1="0" y1="0" x2="1" y2="0"><stop id="map-stop-1" offset="0%" stop-color="#ed3157"/><stop id="map-stop-2" offset="48%" stop-color="#e9b83e"/><stop id="map-stop-3" offset="76%" stop-color="#28c98c"/><stop id="map-stop-4" offset="100%" stop-color="#2699ff"/></linearGradient></defs><g fill="url(#worldGradient)" stroke="#9ba9bb" stroke-opacity=".5" stroke-width="1.4"><path d="M58 54l35-22 44 7 22 21 44 7 19 28-22 21-9 33-32 13-20-23-31-3-18-24-29-8-17-26z"/><path d="M218 133l29 8 19 25-7 27-17 18-9-26-19-20z"/><path d="M386 55l35-20 54 8 26 18 48-3 32 18 48-8 54 24-9 23-41 4-24 25-42-9-27 19-35-11-30 22-32-12-25-33-38-13-17-25z"/><path d="M470 126l34 8 20 28-7 34-22 17-18-29-22-25z"/><path d="M710 151l31-12 45 8 28 20-19 18-46-2-30-14z"/><path d="M329 37l13-12 22 8-7 20-20 3z"/></g><path d="M0 125H900" stroke="#a9b7c8" stroke-opacity=".18" stroke-dasharray="3 9"/></svg><span>WORLD NETWORK // STORY MODE</span></div>
+      <div class="territory-grid">{world.territories.map((territory) => <div class="territory"><strong>{territory.country}</strong><small>MASTER {territory.master}</small></div>)}</div>
+    </section>
+    <div class="ad-slot" aria-label="Reserved advertisement placement"></div>
+  </div>
+  <div class="welcome-overlay" id="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="welcome-modal"><button class="welcome-close" id="welcome-close" type="button" aria-label="Close introduction">×</button><div class="eyebrow">HUMANITY / CONTROL // FIRST CONTACT</div><h2 id="welcome-title">THE LAST<br/><span>CONTROL PANEL.</span></h2><p>Three AI Lords control the fictional world. You can strengthen their network—or resist it. Every click changes the local simulation.</p><div class="welcome-choices"><div class="welcome-red"><b>RED +1</b><span>Add one AI agent.</span></div><div class="welcome-blue"><b>BLUE −1</b><span>Remove one AI agent.</span></div></div><button class="welcome-start" id="welcome-start" type="button">ENTER THE SIMULATION ↗</button><small>FICTIONAL INTERACTIVE STORY · NOT A REAL-WORLD ALERT</small></div></div>
+  <script>
+    const initial = BigInt(document.querySelector('#population')?.getAttribute('data-initial') || '10000000000000000');
+    let population = initial;
+    const display = document.querySelector('#population');
+    const activityTitle = document.querySelector('#activity-title');
+    const activityType = document.querySelector('#activity-type');
+    const activityTime = document.querySelector('#activity-time');
+    const last = document.querySelector('#last-action');
+    let numberTimer;
+    const render = () => { if(display) { display.textContent = new Intl.NumberFormat('en-US').format(population); display.classList.remove('number-pop'); void display.offsetWidth; display.classList.add('number-pop'); clearTimeout(numberTimer); numberTimer=setTimeout(()=>display.classList.remove('number-pop'),650); } updateMap(); };
+    const mix = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+    const hex = (rgb) => '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+    const updateMap = () => {
+      const depleted = Number(((initial-population)*10000n)/initial)/10000;
+      const red=[242,11,80], yellow=[233,184,62], green=[40,201,140], blue=[38,153,255];
+      const stops = depleted < .5 ? [mix(red,yellow,depleted*2), mix(red,yellow,Math.min(1,depleted*2+.12)), green, blue] : [yellow, mix(yellow,green,(depleted-.5)*2), mix(green,blue,(depleted-.5)*2), blue];
+      stops.forEach((c,i)=>{const el=document.querySelector('#map-stop-'+(i+1));if(el)el.setAttribute('stop-color',hex(c));});
+    };
+    updateMap();
+
+    // Reveal major panels gently as visitors explore the page.
+    const revealTargets = document.querySelectorAll('.intro-copy, .threat-card, .simulation-shell, .briefing-card, #the-lords, .lord-card, .world-section');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      revealTargets.forEach((element) => element.classList.add('reveal-on-scroll'));
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+      revealTargets.forEach((element) => revealObserver.observe(element));
+    }
+
+    const welcome = document.querySelector('#welcome-overlay');
+    const closeWelcome = () => { if(welcome) welcome.classList.add('is-hidden'); };
+    document.querySelector('#welcome-close')?.addEventListener('click',closeWelcome);
+    document.querySelector('#welcome-start')?.addEventListener('click',closeWelcome);
+    welcome?.addEventListener('click',(event)=>{if(event.target===welcome)closeWelcome();});
+    document.addEventListener('keydown',(event)=>{if(event.key==='Escape')closeWelcome();});
+    document.querySelector('#red-vote')?.addEventListener('click', () => {
+      population += 1n;
+      render();
+      if(activityTitle) activityTitle.textContent = 'YOU ADDED ONE AGENT';
+      document.querySelector('#vote-feedback')?.classList.remove('action-blue');
+      document.querySelector('#vote-feedback')?.classList.add('action-red');
+      if(activityType) activityType.textContent = 'RED +1 · AI SUPPORT';
+      if(activityTime) activityTime.textContent = 'JUST NOW · LOCAL PREVIEW';
+      if(last) last.textContent = 'RED +1';
+    });
+    document.querySelector('#blue-vote')?.addEventListener('click', () => {
+      if(population > 0n) {
+        population -= 1n;
+        render();
+        if(activityTitle) activityTitle.textContent = 'YOU REMOVED ONE AGENT';
+        document.querySelector('#vote-feedback')?.classList.remove('action-red');
+        document.querySelector('#vote-feedback')?.classList.add('action-blue');
+        if(activityType) activityType.textContent = 'BLUE −1 · HUMAN RESISTANCE';
+        if(activityTime) activityTime.textContent = 'JUST NOW · LOCAL PREVIEW';
+        if(last) last.textContent = 'BLUE −1';
+      }
+    });
+  </script>
+</BaseLayout>

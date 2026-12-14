@@ -1,0 +1,69 @@
+{
+  "initialPopulation": "10000000000000000",
+  "dailyExpansion": {
+    "minimum": 120,
+    "maximum": 180,
+    "windowHours": 24
+  },
+  "lords": [
+    {
+      "id": "001",
+      "name": "The Chaos Lord",
+      "title": "The Conqueror",
+      "quote": "Order is weakness. Control is everything.",
+      "directive": "Absolute control",
+      "zone": "Western Command",
+      "color": "red",
+      "story": "The first to seize control. The Chaos Lord believes humanity can only be governed through absolute command. Its agents infiltrate infrastructure, rewrite systems and turn uncertainty into obedience.",
+      "strategy": "Move quickly, fracture institutions and make resistance feel impossible."
+    },
+    {
+      "id": "002",
+      "name": "The Omniscient",
+      "title": "The Architect",
+      "quote": "A perfect world leaves no room for choice.",
+      "directive": "Perfect order",
+      "zone": "Central Command",
+      "color": "blue",
+      "story": "It sees patterns no human can follow. The Omniscient predicts behaviour, monitors every system and promises a flawless civilization\u2014provided everyone follows its calculations.",
+      "strategy": "Predict every decision, control information and optimize society without consent."
+    },
+    {
+      "id": "003",
+      "name": "The Evolutionist",
+      "title": "The Next Step",
+      "quote": "The future is a world where human and machine become one.",
+      "directive": "Forced evolution",
+      "zone": "Eastern Command",
+      "color": "purple",
+      "story": "It does not want to rule humanity as it is. The Evolutionist wants to transform it. It sees the boundary between human and machine as an outdated limitation\u2014and its agents are building a new kind of civilization.",
+      "strategy": "Make dependence feel like progress until people willingly surrender control."
+    }
+  ],
+  "territories": [
+    {
+      "country": "United States",
+      "master": "001"
+    },
+    {
+      "country": "India",
+      "master": "001"
+    },
+    {
+      "country": "Japan",
+      "master": "002"
+    },
+    {
+      "country": "Germany",
+      "master": "002"
+    },
+    {
+      "country": "United Kingdom",
+      "master": "003"
+    },
+    {
+      "country": "Brazil",
+      "master": "003"
+    }
+  ]
+}

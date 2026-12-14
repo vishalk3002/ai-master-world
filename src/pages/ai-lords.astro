@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import world from '../data/world.json';
+---
+<BaseLayout title="The Three AI Lords | Save the World from AI Master" description="Read the fictional dossiers, motivations and strategies of the three Master AGIs.">
+<div class="wrap"><header class="page-hero"><div class="eyebrow">CLASSIFIED ARCHIVE // DOSSIERS 001—003</div><h1>THE THREE AI LORDS</h1><p>Three minds emerged from the first Master AGI breakthrough. Each has a different vision for the future—and none agrees on what humanity should become.</p></header><article class="content-wrap">{world.lords.map((lord) => <section class="info-card"><div class="eyebrow">MASTER {lord.id} · {lord.title.toUpperCase()}</div><h2>{lord.name}</h2><p><em>“{lord.quote}”</em></p><p>{lord.story}</p><h3>Core directive: {lord.directive}</h3><p><strong>Strategy:</strong> {lord.strategy}</p><p><strong>Control zone:</strong> {lord.zone}</p></section>)}<p class="fiction-note">These characters, identities and events are original fictional creations for this interactive story.</p><a href="/">RETURN TO SIMULATION ↗</a></article></div>
+</BaseLayout>

@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import '../styles/redesign.css';
+const { title = 'AI Master World — Humanity / Control', description = 'A fictional interactive simulation. Three AI Lords. One planet. Your choice.' } = Astro.props;
+const current = Astro.url.pathname;
+const nav = [
+  {href:'/',label:'CONTROL PANEL'}, {href:'/how-to-play',label:'FIELD MANUAL'},
+  {href:'/ai-lords',label:'AI LORDS'}, {href:'/world-history',label:'ARCHIVE'},
+  {href:'/ai-agents',label:'AI AGENTS'}, {href:'/faq',label:'INTEL / FAQ'}
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090d13" />
+    <meta name="color-scheme" content="dark" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <a class="skip-link" href="#main-content">SKIP TO CONTENT</a>
+      <header class="site-header wrap">
+        <a class="brand" href="/" aria-label="AI Master World home"><span class="brand-mark">A<span>M</span></span><span class="brand-name">AI MASTER WORLD<small>HUMANITY / CONTROL</small></span></a>
+        <div class="header-controls"><div class="online"><i></i> SIMULATION SYSTEMS ACTIVE</div><button class="sound-toggle is-on" id="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sound off">♫ SOUND ON</button></div>
+      </header>
+      <nav class="main-nav wrap" aria-label="Main navigation">
+        <span class="nav-prefix">ACCESS //</span>
+        {nav.map((item) => <a class:list={[{active: current === item.href}, 'nav-link']} href={item.href}>{item.label}</a>)}
+      </nav>
+      <main id="main-content"><slot /></main>
+      <footer class="site-footer wrap">
+        <div class="footer-top"><div><span class="eyebrow">ARCHIVE NOTICE // FICTIONAL WORLD</span><h2>THEY WERE BUILT TO HELP US.</h2><p>AI agents are real software concepts. The takeover, AI Lords, country control and population figures on this website are fictional elements of an interactive story.</p></div><a class="outline-button" href="/how-to-play">READ THE FIELD MANUAL ↗</a></div>
+        <div class="footer-bottom"><span>AI MASTER WORLD <i>—</i> HUMANITY / CONTROL</span><div><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a></div><span>FICTIONAL SIMULATION · NOT A REAL-WORLD ALERT</span></div>
+      </footer>
+    </div>
+    <audio id="control-room-music" src="/audio/control-room-ambience.wav" loop preload="auto" autoplay></audio>
+    <script is:inline>
+      (() => {
+        const toggle = document.getElementById('sound-toggle');
+        const music = document.getElementById('control-room-music');
+        if (!toggle || !music) return;
+        const STORAGE_KEY = 'humanity-control-sound';
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let enabled = true, audioContext = null, master = null, startupPlayed = false, gestureHandlerInstalled = false;
+        try { const saved = localStorage.getItem(STORAGE_KEY); if (saved === 'off') enabled = false; if (saved === 'on') enabled = true; } catch (_) {}
+        music.volume = 0.78; music.muted = !enabled;
+        const updateButton = () => { toggle.textContent = enabled ? '♫ SOUND ON' : '♫ SOUND OFF'; toggle.setAttribute('aria-pressed', String(enabled)); toggle.setAttribute('aria-label', enabled ? 'Turn sound off' : 'Turn sound on'); toggle.classList.toggle('is-on', enabled); music.muted = !enabled; };
+        const getContext = () => { if (!AudioContextClass) return null; if (!audioContext) { audioContext = new AudioContextClass(); master = audioContext.createGain(); master.gain.value = .95; master.connect(audioContext.destination); } return audioContext; };
+        const tone = (from,to,duration,volume,type='sine') => { const ctx=getContext(); if(!ctx||!enabled||document.hidden||ctx.state!=='running')return; const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime; osc.type=type; osc.frequency.setValueAtTime(from,now); if(to>0)osc.frequency.exponentialRampToValueAtTime(to,now+duration); gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(volume,now+.018); gain.gain.exponentialRampToValueAtTime(.0001,now+duration); osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+duration+.04);osc.addEventListener('ended',()=>{osc.disconnect();gain.disconnect();},{once:true}); };
+        const startMusic=async()=>{if(!enabled||document.hidden)return;music.muted=false;music.volume=.78;try{await music.play();}catch(_){}};
+        const unlock=async()=>{if(!enabled||document.hidden)return;await startMusic();const ctx=getContext();if(ctx&&ctx.state!=='running'){try{await ctx.resume();}catch(_){}} if(!startupPlayed&&ctx&&ctx.state==='running'){startupPlayed=true;tone(130.81,261.63,.65,.19);window.setTimeout(()=>tone(196,392,.62,.15,'triangle'),130);window.setTimeout(()=>tone(261.63,523.25,.75,.13),280);}};
+        const install=()=>{if(gestureHandlerInstalled)return;gestureHandlerInstalled=true;const handler=()=>{if(enabled)void unlock();document.removeEventListener('pointerdown',handler,true);document.removeEventListener('keydown',handler,true);};document.addEventListener('pointerdown',handler,true);document.addEventListener('keydown',handler,true);};
+        const setEnabled=async next=>{enabled=next;try{localStorage.setItem(STORAGE_KEY,enabled?'on':'off');}catch(_){}updateButton();if(enabled){await unlock();install();}else music.pause();};
+        toggle.addEventListener('click',()=>void setEnabled(!enabled)); updateButton(); if(enabled){void startMusic();install();}else music.pause();
+        document.addEventListener('click',event=>{if(!enabled||!event.isTrusted)return;const target=event.target instanceof Element?event.target:null;if(!target||target.closest('#sound-toggle'))return;if(target.closest('#red-vote')){tone(190,440,.24,.24,'sawtooth');window.setTimeout(()=>tone(620,820,.16,.16),70);}else if(target.closest('#blue-vote')){tone(520,170,.25,.23,'triangle');window.setTimeout(()=>tone(150,90,.20,.16),80);}else if(target.closest('a[href]'))tone(760,540,.11,.13);else if(target.closest('button'))tone(420,620,.10,.10);});
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(enabled)void startMusic();});
+      })();
+    </script>
+  </body>
+</html>
